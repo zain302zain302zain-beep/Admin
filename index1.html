@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Referral Numbers</title>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #0f172a; color: white; padding: 20px; }
+        .card { background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #334155; }
+        th { color: #38bdf8; }
+        .joined-box { font-size: 11px; background: #000; padding: 10px; border-radius: 8px; color: #22c55e; border: 1px solid #222; max-height: 80px; overflow-y: auto; }
+        .btn { padding: 5px 10px; border: none; border-radius: 5px; cursor: pointer; color: white; font-weight: bold; margin: 2px; }
+        .btn-ok { background: #10b981; } .btn-no { background: #f59e0b; } .btn-del { background: #ef4444; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Admin Dashboard (Referral Tracker)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>User (Name/Num)</th>
+                <th>Reward</th>
+                <th>Status</th>
+                <th>Invited Members (Who Joined)</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="adminBody"></tbody>
+    </table>
+</div>
+
+<script>
+    function load() {
+        const users = JSON.parse(localStorage.getItem('trainer_users')) || [];
+        const body = document.getElementById('adminBody');
+        body.innerHTML = "";
+
+        users.forEach((user, index) => {
+            // Find ALL users whose 'invitedBy' matches this user's 'phone'
+            const referrals = users.filter(u => u.invitedBy === user.phone);
+            const refNumbers = referrals.map(u => `• ${u.phone} (${u.name})`).join("<br>") || "No one joined yet";
+
+            body.innerHTML += `
+                <tr>
+                    <td><b>${user.name}</b><br><small>${user.phone}</small></td>
+                    <td style="color:#fbbf24; font-weight:bold;">${user.mb}</td>
+                    <td>${user.status}</td>
+                    <td>
+                        <div class="joined-box">
+                            <b>Joined Users (${referrals.length}):</b><br>
+                            ${refNumbers}
+                        </div>
+                    </td>
+                    <td>
+                        <button class="btn btn-ok" onclick="st(${index}, 'Approved')">Approve</button>
+                        <button class="btn btn-no" onclick="st(${index}, 'Rejected')">Reject</button>
+                        <button class="btn btn-del" onclick="del(${index})">Del</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    function st(i, s) {
+        let users = JSON.parse(localStorage.getItem('trainer_users')) || [];
+        users[i].status = s;
+        localStorage.setItem('trainer_users', JSON.stringify(users));
+        load();
+    }
+
+    function del(i) {
+        if(confirm("Delete?")) {
+            let users = JSON.parse(localStorage.getItem('trainer_users')) || [];
+            users.splice(i, 1);
+            localStorage.setItem('trainer_users', JSON.stringify(users));
+            load();
+        }
+    }
+
+    setInterval(load, 3000);
+    window.onload = load;
+</script>
+</body>
+</html>
